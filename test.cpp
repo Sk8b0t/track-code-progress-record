@@ -4,51 +4,61 @@ using ll = long long;
 using vvi= vector<vector<int>>;
 using vi= vector<int>;
 using vb= vector<bool>;
-int n,m;
-ll s=0;
-vvi dir={{1,0},{-1,0},{0,1},{0,-1}};
+const int N=1e5+5;
 
-void dfs(int i,int j,vector<string>&node,vector<vector<bool>>&vis){
-    if(i<0||j<0||i>=n||j>=m) return;
-    if(node[i][j]!='#') return;
-    if(vis[i][j]) return;
-    vis[i][j]=true;
-    s++;
-    for(auto &d:dir){
-        int x=d[0]+i,y=d[1]+j;
-        dfs(x,y,node,vis);
+bool bfs(int k, int s, int id ,vvi&node,vi&vis){
+    if(vis[k]!=0) return false;
+    queue<pair<int,int>>q;
+    q.push({k,0});
+    vis[k]=id;
+    while(!q.empty()){
+        int city=q.front().first,dis=q.front().second;
+        q.pop();
+        if(dis==s) continue;
+        for(int child:node[city]){
+            if(vis[child]==id) continue;
+            if(vis[child!=0]) return false;
+
+            vis[child]=id;
+            q.push({child,dis+1});
+        }
+
     }
-
-
+    return true;
 }
 void solve(){
     int t;
     cin>>t;
     while(t--){
-    cin>>n>>m;
-    ll num=0,den=0;
-    vector<string>node(n);
-    vector<vector<bool>>vis(n,vb(m,false));
-    for(int i=0;i<n;++i){
-        cin>>node[i];
-    }
-    for(int i=0;i<n;++i){
-        for(int j=0;j<m;++j){
-            if(node[i][j]=='#'){
-                dfs(i,j,node,vis);
-                num=(s*s);
-                s=0;
+        int n,r,m;
+        cin>>n>>m>>r;
+        vvi node(n+1);
+        vi vis(n+1,0);
+        while(r--){
+            int a,b;
+            cin>>a>>b;
+            node[a].push_back(b);
+            node[b].push_back(a);
+        }
+        bool ok=true;
+        for(int i=1;i<=m;++i){
+            int k,s;
+            cin>>k>>s;
+            if(ok && !bfs(k,s,i,node,vis)) ok=false;
+        }
+
+    if(ok){
+        for(int i=1;i<=n;++i){
+            if(vis[i]==0){
+                ok=false;
+                break;
+
             }
+
         }
     }
-    den=1LL*n*m;
-    ll com=gcd(num,den);
-    num/=com;
-    den/=com;
-    if(den==1) cout<<num<<endl;
-    else cout<<num<<" / "<<den<<"\n";
-
-    }
+    cout<<(ok?"YES\n":"NO\n");
+}
 }
 
 int main(){
