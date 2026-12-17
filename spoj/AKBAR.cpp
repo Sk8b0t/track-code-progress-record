@@ -6,34 +6,34 @@ using vi= vector<int>;
 using vb= vector<bool>;
 const int N=1e5+5;
 
-bool bfs(int k, int s, int id ,vvi&node,vi&vis){
+bool bfs(int k,int s, int id ,vvi&node,vi&vis){
     if(vis[k]!=0) return false;
-    queue<pair<int,int>>q;
-    q.push({k,0});
+    queue<vi>q;
     vis[k]=id;
+    q.push({k,0});
     while(!q.empty()){
-        int city=q.front().first,dis=q.front().second;
+        int city=q.front()[0];
+        int dis=q.front()[1];
         q.pop();
         if(dis==s) continue;
         for(int child:node[city]){
             if(vis[child]==id) continue;
-            if(vis[child!=0]) return false;
-
+            if(vis[child]!=0) return false;
             vis[child]=id;
             q.push({child,dis+1});
         }
-
     }
-    return true;
+    return true ;
 }
+
 void solve(){
     int t;
     cin>>t;
     while(t--){
         int n,r,m;
-        cin>>n>>m>>r;
+        cin>>n>>r>>m;
         vvi node(n+1);
-        vi vis(n+1,0);
+        vi vis(n+1);
         while(r--){
             int a,b;
             cin>>a>>b;
@@ -46,19 +46,17 @@ void solve(){
             cin>>k>>s;
             if(ok && !bfs(k,s,i,node,vis)) ok=false;
         }
-
-    if(ok){
-        for(int i=1;i<=n;++i){
-            if(vis[i]==0){
-                ok=false;
-                break;
-
+        
+        if(ok){
+            for(int i=1;i<=n;++i){
+                if(vis[i]==0){
+                    ok=false;
+                    break;
+                }
             }
-
         }
+        cout<<(ok?"Yes\n":"No\n");
     }
-    cout<<(ok?"YES\n":"NO\n");
-}
 }
 
 int main(){
