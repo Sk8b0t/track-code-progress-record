@@ -6,37 +6,53 @@ using vi= vector<int>;
 using vb= vector<bool>;
 using vll=vector<ll>;
 const int N=1e5+5;
-bool cycle=true;
 
-void dfs(int vertex,vvi&node,vb&vis){
-    vis[vertex]=true;
-    if(node[vertex].size()!=2) cycle=false;
-    for(int child: node[vertex]){
-        if(!vis[child]) dfs(child,node,vis);
-
-    }
-}
 void solve(){
-    int n,m;
-    cin>>n>>m;
-    vvi node(n+1);
-    vb vis(n+1);
-    for(int i=0;i<m;++i){
-        int u,v;
-        cin>>u>>v;
-        node[u].push_back(v);
-        node[v].push_back(u);
-    }
-    int cnt=0;
-    for(int i=1;i<=n;++i){
-        if(!vis[i]){
-            cycle=true;
-            dfs(i,node,vis);
-            if(cycle) cnt++;
+    int t;
+    cin>>t;
+    while(t--){
+        int n;
+        cin>>n;
+        vi idx(n,0);
+        n*=2;
+        vi a(n);
+        int ans=1;
+        for(int i=0;i<n;++i){
+            cin>>a[i];
+            idx[a[i]]=i;
         }
+        vi vis(n,0);
+        for(int i=0;i<n;++i){
+            if(!vis[a[i]]){
+                int l=i,r=idx[a[i]];
+                vi arr;
+                int chk=0;
+                while(l<=r){
+                    if(a[l]==a[r]){
+                        arr.push_back(a[l]);
+                        vis[a[l]]=1;
+                        l++;
+                        r--;
+                    }
+                    else{
+                        chk=1;
+                        break;
+                    }
+                }
+            
+            if(!chk){
+                sort(arr.begin(),arr.end());
+                int mex=0;
+                for(int itm:arr){
+                    if(itm==mex)mex++;
+                }
+                ans=max(ans,mex);
+            }
+        }
+            
+        }
+        cout<<ans<<endl;
     }
-    cout<<cnt<<endl;
-
 }
 
 int main(){
