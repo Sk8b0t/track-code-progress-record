@@ -7,52 +7,36 @@ using vb= vector<bool>;
 using vll=vector<ll>;
 const int N=1e5+5;
 
-void solve(){
-    int t;
-    cin>>t;
-    while(t--){
-        int n;
-        cin>>n;
-        vi idx(n,0);
-        n*=2;
-        vi a(n);
-        int ans=1;
-        for(int i=0;i<n;++i){
-            cin>>a[i];
-            idx[a[i]]=i;
+void dfs(int v,vvi&node,vb&vis,vi&val,vi&depth){
+    vis[v]=true;
+    for(int child:node[v]){
+        if(!vis[child]){
+        depth[child]=depth[v]+val[child];
+        dfs(child,node,vis,val,depth);
         }
-        vi vis(n,0);
-        for(int i=0;i<n;++i){
-            if(!vis[a[i]]){
-                int l=i,r=idx[a[i]];
-                vi arr;
-                int chk=0;
-                while(l<=r){
-                    if(a[l]==a[r]){
-                        arr.push_back(a[l]);
-                        vis[a[l]]=1;
-                        l++;
-                        r--;
-                    }
-                    else{
-                        chk=1;
-                        break;
-                    }
-                }
-            
-            if(!chk){
-                sort(arr.begin(),arr.end());
-                int mex=0;
-                for(int itm:arr){
-                    if(itm==mex)mex++;
-                }
-                ans=max(ans,mex);
-            }
-        }
-            
-        }
-        cout<<ans<<endl;
     }
+}
+
+void solve(){
+    int n;
+    cin>>n;
+    vvi node(n);
+    vb vis(n);
+    vi val(n,-1);
+    vi depth(n);
+    for(int i=1;i<n;++i){
+        int u,v,c;
+        cin>>u>>v>>c;
+        node[u].push_back(v);
+        node[v].push_back(u);
+        if(u==0)val[v]=c;
+        else if(v==0)val[u]=c;
+        else if(val[u]==-1) val[u]=c;
+        else if(val[v]==-1) val[v]=c;
+    }
+    dfs(0,node,vis,val,depth);
+    cout<<*max_element(depth.begin(),depth.end())<<endl;
+
 }
 
 int main(){
